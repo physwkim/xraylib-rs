@@ -1,0 +1,16 @@
+[package]
+name = "xraylib-sys"
+description = "Raw FFI bindings to xraylib, the C library for X-ray matter interaction data"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+links = "xrl"
+
+[build-dependencies]
+cc = "1"
+bindgen = "0.71"

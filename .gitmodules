@@ -1,0 +1,3 @@
+[submodule "xraylib"]
+	path = xraylib
+	url = https://github.com/tschoonj/xraylib.git

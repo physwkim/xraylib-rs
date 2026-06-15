@@ -1,0 +1,14 @@
+[package]
+name = "xraylib"
+description = "Safe Rust bindings to xraylib — X-ray matter interaction cross sections and fundamental parameters"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+
+[dependencies]
+xraylib-sys = { path = "../xraylib-sys", version = "0.1.0" }
