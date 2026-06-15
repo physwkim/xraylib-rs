@@ -6,11 +6,14 @@ by Tom Schoonjans for interactions of X-rays with matter — cross sections
 yields, absorption-edge energies, atomic form factors, refractive indices, and
 NIST/compound fundamental parameters.
 
-The xraylib C sources are compiled into a single static library and linked
-directly into the Rust binary via FFI. **All data tables are baked into the
-library at build time** (via xraylib's own `prdata` code generator), so there is
-no runtime data directory or `XRAYLIB_DIR` dependency — and no external
-executable or shared library to ship.
+The xraylib C sources are vendored into `xraylib-sys` and compiled into a single
+static library, linked directly into the Rust binary via FFI. **All data tables
+are pre-baked into a committed C source** (`vendor/generated/xrayglob_inline.c`,
+produced once by xraylib's own `prdata` generator), so the crate is
+self-contained: it builds with a single native compile — no host
+code-generation step, so it cross-compiles and publishes to crates.io — and
+needs no runtime data directory, `XRAYLIB_DIR`, or external executable/shared
+library.
 
 ## Crates
 
@@ -23,7 +26,7 @@ executable or shared library to ship.
 
 ```toml
 [dependencies]
-xraylib = { git = "https://github.com/physwkim/xraylib-rs" }
+xraylib = "0.1"
 ```
 
 ```rust
@@ -36,7 +39,7 @@ let w = xraylib::atomic_weight(26)?;            // 55.845 g/mol
 let cs = xraylib::cs_total(29, 10.0)?;          // cm²/g
 
 // Fe Kα1 emission line and K absorption edge
-let ka1 = xraylib::line_energy(26, consts::KL3_LINE)?;  // ≈ 6.40 keV
+let ka1 = xraylib::line_energy(26, consts::KA1_LINE)?;  // ≈ 6.40 keV
 let edge = xraylib::edge_energy(26, consts::K_SHELL)?;  // ≈ 7.11 keV
 
 // Symbol ⇄ atomic number
@@ -52,33 +55,37 @@ crate maps that to [`Result`], returning [`xraylib::Error`] (with a typed
 ## Building
 
 ```sh
-git clone --recurse-submodules https://github.com/physwkim/xraylib-rs
+git clone https://github.com/physwkim/xraylib-rs
 cd xraylib-rs
 cargo test --workspace
 ```
 
-If you cloned without `--recurse-submodules`:
-
-```sh
-git submodule update --init
-```
+The xraylib C sources are vendored under `crates/xraylib-sys/vendor/` and built
+directly, so a normal build needs no git submodule. The submodule at the
+workspace root is only used to regenerate the vendored sources when bumping the
+xraylib version (`crates/xraylib-sys/regenerate-vendor.sh`).
 
 Requirements: a C compiler (the build uses the `cc` crate) and `libclang` for
 `bindgen`. No BLAS/LAPACK or Fortran toolchain is needed.
 
 ## Coverage
 
-The current safe wrapper exposes a representative subset of xraylib's ~99
-functions — atomic weights/densities, the cm²/g and barn/atom cross sections,
-fluorescence line and edge energies, fluorescence yields, jump factors, and
-symbol/Z conversion. The full C API is available in `xraylib-sys` and additional
-safe wrappers follow the same `Result`-returning pattern.
+The safe wrapper covers all 120 public xraylib functions — atomic
+weights/densities, the cm²/g and barn/atom cross sections (including the Kissel
+cascade variants), differential and polarized scattering, atomic form and
+anomalous scattering factors, Compton profiles, fluorescence line/shell and edge
+energies, fluorescence and Auger yields, Coster–Kronig probabilities, the
+compound-parser (`*_CP`) and NIST databases, radionuclides, crystal diffraction,
+and refractive indices. The complete raw C API is also re-exported from
+`xraylib-sys`.
 
 ## License
 
 The Rust wrapper code is dual-licensed under [MIT](LICENSE-MIT) or
 [Apache-2.0](LICENSE-APACHE), at your option.
 
-xraylib itself (the `xraylib/` submodule) is copyright Tom Schoonjans and
-contributors, distributed under a BSD-3-Clause license. See
-[`xraylib/Copyright.txt`](https://github.com/tschoonj/xraylib) for full terms.
+xraylib itself — vendored into `xraylib-sys` and therefore part of the published
+crate — is copyright Bruno Golosio, Antonio Brunetti, Manuel Sanchez del Rio,
+Tom Schoonjans, and Teemu Ikonen, distributed under a BSD-3-Clause license. Its
+license is kept verbatim at
+[`crates/xraylib-sys/vendor/LICENSE-xraylib.txt`](crates/xraylib-sys/vendor/LICENSE-xraylib.txt).
